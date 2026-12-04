@@ -1,0 +1,5 @@
+# Copie para terraform.tfvars (ignorado pelo git) e preencha com seus valores.
+aws_account       = "123456789012"
+aws_profile       = "seu-profile-aws"
+state_bucket_name = "seu-bucket-de-state"
+# aws_region      = "us-east-1"

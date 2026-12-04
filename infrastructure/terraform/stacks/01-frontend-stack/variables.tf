@@ -3,13 +3,11 @@
 variable "aws_account" {
   description = "Conta AWS do laboratório."
   type        = string
-  default     = "123456789012"
 }
 
 variable "aws_profile" {
   description = "Perfil AWS do laboratório."
   type        = string
-  default     = "seu-profile-aws"
 }
 
 variable "aws_region" {
@@ -21,19 +19,16 @@ variable "aws_region" {
 variable "frontend_bucket_name" {
   description = "Nome do bucket S3 para o frontend."
   type        = string
-  default     = "seu-bucket-do-frontend"
 }
 
 variable "route53_zone_name" {
   description = "Nome da zona Route53 para o frontend."
   type        = string
-  default     = "lab.exemplo.com"
 }
 
 variable "frontend_domain_name" {
   description = "Nome do domínio customizado para o frontend."
   type        = string
-  default     = "www.lab.exemplo.com"
 }
 
 variable "cloudfront_oac_name" {

@@ -3,13 +3,11 @@
 variable "aws_account" {
   description = "Conta AWS do laboratório."
   type        = string
-  default     = "123456789012"
 }
 
 variable "aws_profile" {
   description = "Profile do AWS CLI usado pelo provider."
   type        = string
-  default     = "seu-profile-aws"
 }
 
 variable "aws_region" {
@@ -21,5 +19,4 @@ variable "aws_region" {
 variable "state_bucket_name" {
   description = "Nome do bucket S3 que guarda o state remoto."
   type        = string
-  default     = "seu-bucket-de-state"
 }
