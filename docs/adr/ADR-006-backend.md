@@ -555,9 +555,12 @@ Executar em `infrastructure/terraform/stacks/02-backend-stack` com
 
 - **Q1 (respondida):** qual cenário vale? **A** (state com 72 recursos, plan
   atual `No changes`) ou **B** (sem state e sem recursos `residencia-f06-*` na conta)?
-  **Resposta:** cenário **A**, state remoto com 72 recursos e plan atual
-  `No changes` (Ramires, 2026-12-15). A classificação do §11
-  (`terraform state list` = 72) continua obrigatória antes do plan.
+  **Resposta:** cenário **B** (Ramires, 2026-12-15). A stack foi aplicada para
+  teste e depois destruída de propósito com `terraform destroy`, para não gerar
+  custo. O `terraform state list` deu 0 recursos, e a tabela, as 3 Lambdas, a
+  fila e o bucket de imagens `residencia-f06-*` não existem na conta. Plano
+  esperado: `72 to add, 0 to change, 0 to destroy`. (Uma resposta anterior
+  indicava o cenário A; foi corrigida após a classificação do §11.)
 - **Q2 (não bloqueante para implementar; bloqueante para o PR):** as mudanças
   locais fora da 02 (`.gitignore` modificado; remoção de
   `backend/lambdas/02-order-backend-api-lambda/.idea/**` e de
