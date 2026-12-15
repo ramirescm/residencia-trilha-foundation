@@ -18,4 +18,5 @@ obj/
 *.tfvars.json
 *.tfbackend
 evidencias-*/
-docs/
+docs/*
+!docs/adr/

@@ -1,0 +1,11 @@
+# Copie para terraform.tfvars (ignorado pelo Git) e preencha.
+# Os valores abaixo são fictícios.
+
+# Conta do laboratório (12 dígitos).
+aws_account = "123456789012"
+
+# Origem HTTPS do frontend (stack 01): esquema e host, sem barra final.
+allowed_origin = "https://www.exemplo.com.br"
+
+# Use exatamente o bucket autorizado na policy ResidenciaSprint06.
+images_bucket_name = "<YOUR_IMAGES_BUCKET>"
