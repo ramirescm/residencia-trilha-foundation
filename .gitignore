@@ -21,3 +21,4 @@ site/.env.production.local
 evidencias-*/
 docs/*
 !docs/adr/
+.idea/
