@@ -1,5 +1,15 @@
 # Sprint 5 · Terraform: backend remoto no S3, CDN e domínio customizado
 
+Para a [Sprint 6 no Residência App](https://residenciapp.devopsnanuvem.com/?sprint=6),
+configure primeiro a [role de provisionamento do backend](access/BACKEND.md).
+Ela não é de leitura e não reutiliza a policy web da Sprint 5.
+
+Para a implementação do backend,
+a pasta [02-backend-stack](stacks/02-backend-stack/) começa vazia. Crie os arquivos
+durante o exercício, seguindo o padrão de organização da stack anterior.
+A stack 02 pode usar o mesmo bucket de state, mas tem um state independente,
+na chave `residencia-foundation/02-backend-stack.tfstate`. Não copie nem migre o state da stack 01.
+
 Este é o **esqueleto inicial do mentorado**, não a solução preenchida.
 Todos os arquivos `.tf` vêm apenas com comentários, sem blocos ativos.
 Siga a [Sprint 5 no Residência App](https://residenciapp.devopsnanuvem.com/?sprint=5)
@@ -33,17 +43,26 @@ CNAMEs ficam em `acm.validation.tf`, sem um `locals.tf` separado.
 
 ## Como preencher o esqueleto
 
+Antes de `init`, siga [Acesso do Terraform](access/README.md): o administrador
+prepara a role limitada e você configura o perfil `residencia-terraform`.
+Use esse perfil no provider, no backend S3 e na publicação; nunca o administrativo.
+Antes de provisionar cada etapa, confira a identidade e revise o acesso necessário.
+Permissões faltantes são propostas pelo agente e ajustadas pelo administrador,
+não pela própria role de execução. A preparação IAM fica fora das duas stacks.
+
 1. Preencha `versions.tf` de cada stack antes do respectivo `terraform init`.
 2. O roteiro usa **um único provider AWS por stack**, na **mesma conta**, em
    **us-east-1**. Não há aliases, troca de conta nem provider separado para DNS.
    Usamos essa região para que o certificado do CloudFront possa usar o mesmo provider.
 3. No fluxo principal, preencha os valores **diretamente nos blocos**. Substitua
    os placeholders inteiros, incluindo `<` e `>`:
-   `<YOUR_ACCOUNT>`, `<YOUR_PROFILE>`, `<YOUR_STATE_BUCKET>`,
+   `<YOUR_ACCOUNT>`, `<YOUR_STATE_BUCKET>`,
    `<YOUR_FRONTEND_BUCKET>`, `<YOUR_DNS_ZONE>`, `<YOUR_DOMAIN>` e `<YOUR_OAC_NAME>`.
 4. Use nomes novos de bucket e um subdomínio novo de uma zona pública que você
    administra na mesma conta. Repita o MESMO `<YOUR_DOMAIN>` no certificado,
    na validação, no CloudFront e no A Alias.
+   Esses valores devem coincidir com a policy de acesso. Preserve a tag
+   `Project=residencia-foundation-sprint-05` no ACM e na distribuição CloudFront.
 5. Adicione os trechos de um mesmo arquivo sem apagar os anteriores. Não declare
    o mesmo endereço duas vezes. Não execute `apply` antes de concluir e revisar o plano.
 
