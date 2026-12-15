@@ -4,9 +4,10 @@
 resource "aws_s3_bucket" "images" {
   bucket = var.images_bucket_name
 
-  # Permite que o destroy esvazie o bucket (objetos e versões) antes de apagá-lo.
-  # Exige s3:ListBucketVersions, s3:DeleteObject e s3:DeleteObjectVersion na role.
-  force_destroy = true
+  # A role de provisionamento não pode apagar objetos (ADR-006, D8). Antes de um
+  # destroy, o bucket precisa ser esvaziado por uma identidade autorizada pelo
+  # administrador; com false, o destroy falha de forma explícita se houver objetos.
+  force_destroy = false
 }
 
 resource "aws_s3_bucket_public_access_block" "images" {

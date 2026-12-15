@@ -1,0 +1,8 @@
+# Exemplo da configuração parcial do backend S3 (ADR-006, D2). Valores fictícios.
+# Copie para backend.s3.tfbackend (ignorado pelo Git), preencha o bucket de state
+# criado pela stack 00 e a conta do laboratório, e inicialize com:
+#
+#   terraform init -reconfigure -backend-config=backend.s3.tfbackend
+
+bucket              = "acme-tfstate-bucket"
+allowed_account_ids = ["123456789012"]

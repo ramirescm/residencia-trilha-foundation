@@ -7,12 +7,20 @@ resource "aws_cognito_user_pool" "marketplace" {
   username_attributes      = ["email"]
   auto_verified_attributes = ["email"]
 
+  # Usuários não são recuperáveis: bloqueia a exclusão no serviço e no Terraform
+  # (ADR-006, D6). A limpeza do laboratório segue o procedimento do ADR, §10.
+  deletion_protection = "ACTIVE"
+
   password_policy {
     minimum_length    = 8
     require_lowercase = true
     require_numbers   = true
     require_symbols   = false
     require_uppercase = true
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 }
 

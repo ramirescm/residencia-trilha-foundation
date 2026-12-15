@@ -13,4 +13,12 @@ resource "aws_dynamodb_table" "marketplace" {
   point_in_time_recovery {
     enabled = true
   }
+
+  # Protege produtos e pedidos contra exclusão no serviço e no Terraform
+  # (ADR-006, D7). A limpeza do laboratório segue o procedimento do ADR, §10.
+  deletion_protection_enabled = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
