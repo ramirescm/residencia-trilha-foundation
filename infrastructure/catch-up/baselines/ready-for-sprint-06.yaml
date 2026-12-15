@@ -1,0 +1,8 @@
+name: ready-for-sprint-06
+description: Ambiente cumulativo das Sprints 1 a 5, preparado por CloudFormation
+components:
+  - remote-state
+  - web-edge
+  - marketplace-backend
+  - pipeline-identity
+publish_frontend: true

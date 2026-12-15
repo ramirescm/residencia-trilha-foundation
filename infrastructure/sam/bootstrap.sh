@@ -12,7 +12,7 @@
 #
 # Uso:
 #   export AWS_PROFILE=residencia_aws AWS_REGION=us-east-1
-#   bash infrastructure/sam/bootstrap.sh ramirescm/residencia-trilha-foundation
+#   bash infrastructure/sam/bootstrap.sh acme-industry/residencia-trilha-foundation
 set -euo pipefail
 
 REPO=${1:?informe owner/repo}

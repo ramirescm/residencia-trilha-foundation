@@ -8,6 +8,7 @@ bin/
 obj/
 .env
 .env.local
+site/.env.production.local
 .DS_Store
 *.log
 .terraform/
@@ -18,4 +19,5 @@ obj/
 *.tfvars.json
 *.tfbackend
 evidencias-*/
-docs/
+docs/*
+!docs/adr/

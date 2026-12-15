@@ -1,0 +1,138 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "NoIamAdministrationOrRoleChaining",
+      "Effect": "Deny",
+      "Action": ["iam:*", "sts:AssumeRole"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageOnlyTheTwoLabBuckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket", "s3:DeleteBucket", "s3:ListBucket", "s3:ListBucketVersions",
+        "s3:GetBucketLocation", "s3:GetBucketAcl", "s3:GetBucketCORS",
+        "s3:GetBucketWebsite", "s3:GetBucketVersioning", "s3:GetBucketTagging",
+        "s3:GetBucketLogging", "s3:GetAccelerateConfiguration", "s3:GetBucketRequestPayment",
+        "s3:GetLifecycleConfiguration", "s3:GetReplicationConfiguration",
+        "s3:GetBucketObjectLockConfiguration", "s3:GetBucketPolicy", "s3:GetBucketPolicyStatus",
+        "s3:GetBucketPublicAccessBlock", "s3:GetBucketOwnershipControls", "s3:GetEncryptionConfiguration",
+        "s3:PutBucketPublicAccessBlock", "s3:PutBucketOwnershipControls",
+        "s3:PutEncryptionConfiguration", "s3:PutBucketVersioning", "s3:PutBucketTagging",
+        "s3:PutBucketPolicy", "s3:DeleteBucketPolicy"
+      ],
+      "Resource": ["arn:aws:s3:::<YOUR_STATE_BUCKET>", "arn:aws:s3:::<YOUR_FRONTEND_BUCKET>"]
+    },
+    {
+      "Sid": "ReadWriteFrontendStateWithoutDeletingIt",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:GetObjectVersion", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::<YOUR_STATE_BUCKET>/residencia-foundation/01-frontend-stack.tfstate"
+    },
+    {
+      "Sid": "TerraformManagesItsOwnLock",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::<YOUR_STATE_BUCKET>/residencia-foundation/01-frontend-stack.tfstate.tflock"
+    },
+    {
+      "Sid": "PublishOnlyToTheLabWebsite",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": "arn:aws:s3:::<YOUR_FRONTEND_BUCKET>/*"
+    },
+    {
+      "Sid": "DiscoverPublicZone",
+      "Effect": "Allow",
+      "Action": ["route53:ListHostedZones", "route53:ListHostedZonesByName", "route53:GetChange"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadOnlyTheSelectedZone",
+      "Effect": "Allow",
+      "Action": ["route53:GetHostedZone", "route53:ListResourceRecordSets", "route53:ListTagsForResource"],
+      "Resource": "arn:aws:route53:::hostedzone/<YOUR_HOSTED_ZONE_ID>"
+    },
+    {
+      "Sid": "ChangeOnlyLabDnsAndCertificateValidation",
+      "Effect": "Allow",
+      "Action": "route53:ChangeResourceRecordSets",
+      "Resource": "arn:aws:route53:::hostedzone/<YOUR_HOSTED_ZONE_ID>",
+      "Condition": {
+        "ForAllValues:StringLike": {
+          "route53:ChangeResourceRecordSetsNormalizedRecordNames": ["<YOUR_DOMAIN>", "_*.<YOUR_DOMAIN>"]
+        },
+        "ForAllValues:StringEquals": {
+          "route53:ChangeResourceRecordSetsRecordTypes": ["A", "AAAA", "CNAME"],
+          "route53:ChangeResourceRecordSetsActions": ["CREATE", "UPSERT", "DELETE"]
+        },
+        "Null": {"route53:ChangeResourceRecordSetsNormalizedRecordNames": "false"}
+      }
+    },
+    {
+      "Sid": "RequestOnlyTheLabCertificate",
+      "Effect": "Allow",
+      "Action": "acm:RequestCertificate",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {"aws:RequestedRegion": "us-east-1", "aws:RequestTag/Project": "residencia-foundation-sprint-05", "acm:ValidationMethod": "DNS"},
+        "ForAllValues:StringEquals": {"acm:DomainNames": ["<YOUR_DOMAIN>"]},
+        "Null": {"acm:DomainNames": "false"}
+      }
+    },
+    {
+      "Sid": "ManageTaggedLabCertificates",
+      "Effect": "Allow",
+      "Action": ["acm:DescribeCertificate", "acm:GetCertificate", "acm:ListTagsForCertificate", "acm:DeleteCertificate"],
+      "Resource": "arn:aws:acm:us-east-1:<YOUR_ACCOUNT>:certificate/*",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "residencia-foundation-sprint-05"}}
+    },
+    {
+      "Sid": "TagLabCertificateAtCreation",
+      "Effect": "Allow",
+      "Action": "acm:AddTagsToCertificate",
+      "Resource": "arn:aws:acm:us-east-1:<YOUR_ACCOUNT>:certificate/*",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "residencia-foundation-sprint-05"},
+        "StringEqualsIfExists": {"aws:ResourceTag/Project": "residencia-foundation-sprint-05"}
+      }
+    },
+    {
+      "Sid": "CreateTaggedLabDistribution",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateDistribution",
+      "Resource": "*",
+      "Condition": {"StringEquals": {"aws:RequestTag/Project": "residencia-foundation-sprint-05"}}
+    },
+    {
+      "Sid": "TagLabDistributionAtCreation",
+      "Effect": "Allow",
+      "Action": "cloudfront:TagResource",
+      "Resource": "arn:aws:cloudfront::<YOUR_ACCOUNT>:distribution/*",
+      "Condition": {
+        "StringEquals": {"aws:RequestTag/Project": "residencia-foundation-sprint-05"},
+        "StringEqualsIfExists": {"aws:ResourceTag/Project": "residencia-foundation-sprint-05"}
+      }
+    },
+    {
+      "Sid": "ManageTaggedLabDistribution",
+      "Effect": "Allow",
+      "Action": ["cloudfront:GetDistribution", "cloudfront:GetDistributionConfig", "cloudfront:UpdateDistribution", "cloudfront:DeleteDistribution", "cloudfront:ListTagsForResource", "cloudfront:CreateInvalidation", "cloudfront:GetInvalidation"],
+      "Resource": "arn:aws:cloudfront::<YOUR_ACCOUNT>:distribution/*",
+      "Condition": {"StringEquals": {"aws:ResourceTag/Project": "residencia-foundation-sprint-05"}}
+    },
+    {
+      "Sid": "CreateOriginAccessControl",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateOriginAccessControl",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ManageOriginAccessControlsInThisAccount",
+      "Effect": "Allow",
+      "Action": ["cloudfront:GetOriginAccessControl", "cloudfront:GetOriginAccessControlConfig", "cloudfront:UpdateOriginAccessControl", "cloudfront:DeleteOriginAccessControl"],
+      "Resource": "arn:aws:cloudfront::<YOUR_ACCOUNT>:origin-access-control/*"
+    }
+  ]
+}
